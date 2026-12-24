@@ -6,9 +6,19 @@ import {
   UsePipes,
   HttpCode,
   HttpStatus,
+  Patch,
+  Req,
+  Res,
 } from '@nestjs/common';
 import { AuthenticationService } from './authentication.service.js';
-import { LoginDto, SignUpDto } from './dto/authentication.dto.js';
+import {
+  ConfirmEmailDto,
+  LoginDto,
+  ResendEmailDto,
+  SignUpDto,
+} from './dto/authentication.dto.js';
+import { getIssuer } from '../../common/utilis/issuer.js';
+import { type Response, type Request } from 'express';
 
 @UsePipes(
   new ValidationPipe({
@@ -23,13 +33,37 @@ export class AuthenticationController {
 
   @Post('signup')
   async signup(@Body(ValidationPipe) body: SignUpDto) {
-    const data = await this.authenticationService.signup(body);
+    return await this.authenticationService.signup(body);
+  }
+
+  @Post('signup-with-gmail')
+  async signUpWithGmail(
+    @Req() req: Request,
+    @Body(ValidationPipe) body: any,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { data, status } = await this.authenticationService.signupWithGmail(
+      body,
+      getIssuer(req),
+    );
+    res.status(status);
     return { message: 'Done', data };
   }
-@HttpCode(HttpStatus.OK)
+
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Patch('confirm-email')
+  async confirmEmail(@Body(ValidationPipe) body: ConfirmEmailDto) {
+    return await this.authenticationService.confirmEmail(body);
+  }
+
+  @Patch('resend-confirm-email')
+  async resendConfirmEmail(@Body(ValidationPipe) body: ResendEmailDto) {
+    return await this.authenticationService.resendConfirmEmail(body);
+  }
+
+  @HttpCode(HttpStatus.OK)
   @Post('login')
-  async login(@Body(ValidationPipe) body: LoginDto) {
-    const data = await this.authenticationService.login(body);
-    return { message: 'Done', data };
+  async login(@Req() req: Request, @Body(ValidationPipe) body: LoginDto) {
+    return await this.authenticationService.login(body, getIssuer(req));
   }
 }

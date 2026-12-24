@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { AccountStatusEnum, GenderEnum, PrivacyEnum, ProviderEnum, RoleEnum } from "../enum/user.enum.js";
+import { LanguageEnum } from "../enum/security.enum.js";
 
 
 export interface IUser {
@@ -22,5 +23,6 @@ export interface IUser {
   createdAt?:Date;
   updatedAt?:Date;
   privacy:PrivacyEnum;
+  lang?:LanguageEnum
   
 }

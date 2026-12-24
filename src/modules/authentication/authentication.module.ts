@@ -1,18 +1,17 @@
 import { Module } from '@nestjs/common';
 import { AuthenticationService } from './authentication.service.js';
 import { AuthenticationController } from './authentication.controller.js';
-import { UserModel } from '../../DB/model/user.model.js';
-import { UserRepository } from '../../common/repository/user.repository.js';
-import { SecurityService } from '../../common/service/security.service.js';
-import { ConfigModule } from '@nestjs/config';
-import { SecurityModule } from '../../common/module/security.module.js';
-
+import { EmailService } from '../../common/service/email.service.js';
+import { OAuth2Client } from 'google-auth-library';
 
 @Module({
-  imports:[UserModel,SecurityModule,ConfigModule],
+  imports: [],
   controllers: [AuthenticationController],
-  providers: [AuthenticationService,UserRepository],
-  exports:[AuthenticationService]
-
+  providers: [
+    AuthenticationService,
+    EmailService,
+    OAuth2Client,
+  ],
+  exports: [],
 })
 export class AuthenticationModule {}

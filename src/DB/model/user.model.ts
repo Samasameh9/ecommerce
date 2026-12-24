@@ -17,6 +17,7 @@ import {
 } from '@nestjs/mongoose';
 import { SecurityModule } from '../../common/module/security.module.js';
 import { SecurityService } from '../../common/service/security.service.js';
+import { LanguageEnum } from '../../common/enum/security.enum.js';
 
 @Schema({
   timestamps: true,
@@ -84,6 +85,11 @@ export class User implements IUser {
     enum: PrivacyEnum,
   })
   privacy: PrivacyEnum;
+   @Prop({
+    type: Number,
+    enum: LanguageEnum,
+  })
+  lang: LanguageEnum| undefined;
 
   @Virtual({
     set: function (this: IUser, value: string) {

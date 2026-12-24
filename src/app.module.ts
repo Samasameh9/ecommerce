@@ -8,16 +8,22 @@ import { CategoryModule } from './modules/category/category.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
+import { SharedAuthModule } from './common/module/auth/auth.module.js';
+import { CloudService } from './common/service/cloud.service.js';
+import { S3Client } from '@aws-sdk/client-s3';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       envFilePath: ['.env.development', '.env.production'],
+      isGlobal:true
     }),
 
     MongooseModule.forRoot(process.env.DB_URI as string, {
       onConnectionCreate: (connection: Connection) => {
-        connection.on('connected', () => console.log('DB connected successfully'));
+        connection.on('connected', () =>
+          console.log('DB connected successfully'),
+        );
         connection.on('open', () => console.log('open'));
         connection.on('disconnected', () => console.log('disconnected'));
         connection.on('reconnected', () => console.log('reconnected'));
@@ -26,13 +32,13 @@ import { Connection } from 'mongoose';
         return connection;
       },
     }),
-
+    SharedAuthModule,
     AuthenticationModule,
     UserModule,
     ProductModule,
     CategoryModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService,CloudService,S3Client],
 })
 export class AppModule {}

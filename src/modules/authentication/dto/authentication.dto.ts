@@ -6,18 +6,27 @@ import {
   IsPhoneNumber,
   IsStrongPassword,
   Length,
+  Matches,
   Max,
   Min,
   ValidateIf,
 } from 'class-validator';
 import { IsMatch } from '../../../common/decorator/match.decorator.js';
 
-export class LoginDto {
+export class ResendEmailDto{
   @IsEmail()
-  email: string;
+  email:string
+}
+
+export class LoginDto extends ResendEmailDto{
 
   @IsStrongPassword()
   password: string;
+}
+export class ConfirmEmailDto extends ResendEmailDto{
+
+  @Matches(/^\d{6}$/)
+  otp: string;
 }
 export class SignUpDto extends LoginDto {
   @Length(5, 52, { message: 'username must be more than 5 and less than 25 ' })
@@ -43,3 +52,4 @@ export class SignUpDto extends LoginDto {
   @IsMatch('password')
   confirmPassword: string;
 }
+
